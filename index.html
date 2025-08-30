@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cotizador de Vehículos</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%);
+        }
+        .container {
+            max-width: 900px;
+        }
+        .form-input-field {
+            transition: all 0.3s ease;
+        }
+        .form-input-field:focus {
+            transform: scale(1.02);
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            .quote-section, .quote-section * {
+                visibility: visible;
+            }
+            .quote-section {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                box-shadow: none;
+                border: none;
+                padding: 0;
+                margin: 0;
+                background-color: white;
+            }
+            /* Specific print styling for table rows */
+            .quote-section table tr.bg-gray-100 {
+                background-color: #f3f4f6 !important;
+                -webkit-print-color-adjust: exact;
+                color-adjust: exact;
+            }
+        }
+        @page {
+            size: A4;
+            margin: 1cm;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <!-- Main Container -->
+    <div class="container mx-auto bg-slate-50 p-6 md:p-10 rounded-xl shadow-2xl space-y-8">
+        <header class="text-center">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-800">Cotizador de Vehículos</h1>
+            <p class="mt-2 text-gray-500">Genera cotizaciones profesionales y transparentes para tus clientes.</p>
+        </header>
+
+        <!-- Input Form Section -->
+        <section class="p-6 bg-white rounded-lg shadow-inner">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-6">Datos para la Cotización</h2>
+            <form id="quote-form" class="space-y-6">
+                <!-- Cliente Details -->
+                <div class="space-y-4">
+                    <h3 class="text-lg font-medium text-gray-600">Datos del Cliente</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <input type="text" id="client-name" placeholder="Nombre Completo" required
+                               class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 form-input-field">
+                        <input type="text" id="client-phone" placeholder="Teléfono" required
+                               class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 form-input-field">
+                        <input type="email" id="client-email" placeholder="Correo Electrónico" required
+                               class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 form-input-field">
+                    </div>
+                </div>
+                
+                <!-- Asesor Details -->
+                <div class="space-y-4">
+                    <h3 class="text-lg font-medium text-gray-600">Datos del Asesor Comercial</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <input type="text" id="asesor-name" placeholder="Nombre del Asesor" required
+                               class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 form-input-field">
+                        <input type="email" id="asesor-email" placeholder="Correo del Asesor" required
+                               class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 form-input-field">
+                        <input type="text" id="asesor-phone" placeholder="Teléfono del Asesor" required
+                               class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 form-input-field">
+                    </div>
+                </div>
+
+                <!-- Vehículo Details (Updated) -->
+                <div class="space-y-4">
+                    <h3 class="text-lg font-medium text-gray-600">Datos del Vehículo</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <select id="vehicle-model" required
+                                class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 form-input-field">
+                            <option value="">Seleccione el modelo del vehículo</option>
+                        </select>
+                        <input type="number" id="vehicle-price" placeholder="Precio del Vehículo ($)" required
+                               min="1" 
+                               class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 form-input-field">
+                    </div>
+                </div>
+
+                <!-- Extras Section -->
+                <div class="space-y-4">
+                    <h3 class="text-lg font-medium text-gray-600">Extras</h3>
+                    <div class="flex items-center space-x-2">
+                        <input type="checkbox" id="enable-extras"
+                               class="h-4 w-4 text-blue-600 rounded focus:ring-blue-500">
+                        <label for="enable-extras" class="text-gray-700">Aplicar extras</label>
+                    </div>
+                    <div id="extras-options" class="space-y-4 hidden">
+                        <textarea id="extras-description" placeholder="Descripción de extras (ej: Láminas de seguridad, Aros especiales, etc.)"
+                                  class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 form-input-field"></textarea>
+                        <input type="number" id="extras-price" placeholder="Precio de extras ($)" value="0"
+                               min="0"
+                               class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 form-input-field">
+                    </div>
+                </div>
+
+                <!-- Promotions Section -->
+                <div class="space-y-4">
+                    <h3 class="text-lg font-medium text-gray-600">Bonos y Promociones</h3>
+                    <div class="flex items-center space-x-2">
+                        <input type="checkbox" id="enable-bonus"
+                               class="h-4 w-4 text-blue-600 rounded focus:ring-blue-500">
+                        <label for="enable-bonus" class="text-gray-700">Aplicar bono</label>
+                    </div>
+                    <div id="bonus-options" class="space-y-4 hidden">
+                        <input type="number" id="bonus-amount" placeholder="Monto del bono ($)" value="0"
+                               min="0"
+                               class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 form-input-field">
+                    </div>
+                </div>
+
+                <!-- Tipo de Pago -->
+                <div class="space-y-4">
+                    <h3 class="text-lg font-medium text-gray-600">Tipo de Pago</h3>
+                    <div class="flex items-center space-x-6">
+                        <label class="flex items-center space-x-2">
+                            <input type="radio" name="payment-type" value="cash" checked
+                                   class="form-radio h-4 w-4 text-blue-600 focus:ring-blue-500">
+                            <span class="text-gray-700">Contado</span>
+                        </label>
+                        <label class="flex items-center space-x-2">
+                            <input type="radio" name="payment-type" value="financed"
+                                   class="form-radio h-4 w-4 text-blue-600 focus:ring-blue-500">
+                            <span class="text-gray-700">Financiado</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Financed Options Section (Hidden by default) -->
+                <div id="financed-options" class="space-y-4 hidden">
+                    <h3 class="text-lg font-medium text-gray-600">Opciones de Financiamiento</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <input type="number" id="down-payment" placeholder="Cuota Inicial ($)"
+                               min="0"
+                               class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 form-input-field">
+                        <input type="number" id="loan-term" placeholder="Plazo en meses (Ej: 60)" value="60" required
+                               min="1"
+                               class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 form-input-field">
+                        <input type="number" step="0.01" id="interest-rate" placeholder="Tasa de Interés Anual (%)" value="15" required
+                               min="0"
+                               class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 form-input-field">
+                        <input type="number" id="insurance-fee" placeholder="Seguro Anual ($)" value="900" required
+                               min="0"
+                               class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 form-input-field">
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4">
+                    <button type="button" id="generate-btn"
+                            class="w-full md:w-1/2 bg-blue-600 text-white font-semibold py-3 rounded-lg shadow-lg hover:bg-blue-700 transition-colors duration-300 transform hover:scale-105">
+                        Generar Cotización
+                    </button>
+                    <button type="button" id="print-btn"
+                            class="w-full md:w-1/2 bg-gray-600 text-white font-semibold py-3 rounded-lg shadow-lg hover:bg-gray-700 transition-colors duration-300 transform hover:scale-105 hidden">
+                        Imprimir Cotización
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Quote Output Section -->
+        <section id="quote-output" class="quote-section p-8 bg-white rounded-xl shadow-2xl hidden">
+            <div class="flex justify-between items-start mb-8">
+                <div class="flex items-center space-x-4">
+                    <div class="w-16 h-16 flex-shrink-0">
+                        <!-- Hacia Car SVG Logo -->
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-blue-600 w-full h-full">
+                            <path d="M20 12.5C20 16.1 16.1 19 12 19C7.9 19 4 16.1 4 12.5V8.5C4 4.9 7.9 2 12 2C16.1 2 20 4.9 20 8.5V12.5Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M12 19V22M17 19L18.5 22M7 19L5.5 22M15 8H9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">Cotización de Vehículo</h2>
+                        <p class="text-sm text-gray-500 mt-1">Fecha: <span id="quote-date"></span></p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <h3 class="text-xl font-semibold text-gray-700">Hacia Car</h3>
+                    <p class="text-sm text-gray-500">Quito, Ecuador</p>
+                    <p class="text-sm text-gray-500">Tel: (593) 987-654321</p>
+                    <p class="text-sm text-gray-500">Asesor: <span id="asesor-name-output"></span></p>
+                    <p class="text-sm text-gray-500" id="asesor-phone-output-label">Tel: <span id="asesor-phone-output"></span></p>
+                    <p class="text-sm text-gray-500" id="asesor-email-output-label">Email: <span id="asesor-email-output"></span></p>
+                </div>
+            </div>
+
+            <hr class="border-gray-300 mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4">Datos del Cliente:</h3>
+                    <div class="space-y-2 text-gray-600">
+                        <p><strong>Nombre:</strong> <span id="client-name-output"></span></p>
+                        <p><strong>Teléfono:</strong> <span id="client-phone-output"></span></p>
+                        <p><strong>Email:</strong> <span id="client-email-output"></span></p>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-700 mb-4">Detalles del Vehículo:</h3>
+                    <div class="space-y-2 text-gray-600">
+                        <p><strong>Tipo:</strong> <span id="vehicle-type-output"></span></p>
+                        <p><strong>Marca:</strong> <span id="vehicle-brand-output"></span></p>
+                        <p><strong>Modelo:</strong> <span id="vehicle-model-output"></span></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col items-center mb-8">
+                <img id="vehicle-image-output" class="w-full max-w-sm rounded-lg shadow-md mb-4" src="" alt="Imagen del vehículo seleccionado">
+            </div>
+
+            <!-- Financial Summary Table -->
+            <h3 class="text-lg font-semibold text-gray-700 mb-4">Resumen Financiero:</h3>
+            <div class="overflow-x-auto rounded-lg shadow-sm">
+                <table class="w-full text-left text-gray-600">
+                    <tbody class="bg-gray-50 divide-y divide-gray-200">
+                        <tr class="bg-white">
+                            <td class="px-6 py-4 font-semibold">Precio Base</td>
+                            <td class="px-6 py-4 text-right" id="subtotal-output"></td>
+                        </tr>
+                        <tr id="extras-row" class="hidden bg-gray-100">
+                            <td class="px-6 py-4 font-semibold" id="extras-description-output-label"></td>
+                            <td class="px-6 py-4 text-right" id="extras-price-output"></td>
+                        </tr>
+                        <tr id="bonus-row" class="hidden bg-white">
+                            <td class="px-6 py-4 font-semibold">Bono / Promoción</td>
+                            <td class="px-6 py-4 text-right" id="bonus-amount-output"></td>
+                        </tr>
+                        <tr class="bg-gray-100">
+                            <td class="px-6 py-4 font-semibold">Seguro Anual</td>
+                            <td class="px-6 py-4 text-right" id="insurance-output"></td>
+                        </tr>
+                        <tr id="cash-total-row" class="hidden bg-white">
+                            <td class="px-6 py-4 font-bold text-lg text-gray-800">Total al Contado</td>
+                            <td class="px-6 py-4 text-right font-bold text-lg text-gray-800" id="total-cash-output"></td>
+                        </tr>
+                        <tr id="financed-total-row" class="hidden bg-white">
+                            <td class="px-6 py-4 font-semibold">Cuota Inicial</td>
+                            <td class="px-6 py-4 text-right" id="down-payment-output"></td>
+                        </tr>
+                        <tr id="loan-amount-row" class="hidden bg-gray-100">
+                            <td class="px-6 py-4 font-semibold">Monto del Préstamo</td>
+                            <td class="px-6 py-4 text-right" id="loan-amount-output"></td>
+                        </tr>
+                        <tr id="monthly-payment-row" class="hidden bg-white">
+                            <td class="px-6 py-4 font-bold text-lg text-gray-800" id="monthly-payment-label"></td>
+                            <td class="px-6 py-4 text-right font-bold text-lg text-gray-800" id="monthly-payment-output"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <p class="mt-8 text-sm text-gray-500">
+                Esta cotización es una estimación. Los términos y condiciones finales pueden variar.
+            </p>
+        </section>
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('quote-form');
+            const generateBtn = document.getElementById('generate-btn');
+            const printBtn = document.getElementById('print-btn');
+            const quoteOutput = document.getElementById('quote-output');
+            const paymentTypeRadios = document.getElementsByName('payment-type');
+            const financedOptions = document.getElementById('financed-options');
+            const enableExtrasCheckbox = document.getElementById('enable-extras');
+            const extrasOptions = document.getElementById('extras-options');
+            const enableBonusCheckbox = document.getElementById('enable-bonus');
+            const bonusOptions = document.getElementById('bonus-options');
+            const vehicleSelect = document.getElementById('vehicle-model');
+            const vehiclePriceInput = document.getElementById('vehicle-price');
+
+            // Data structure for vehicles (you can edit this list)
+            // Estructura de datos para los vehículos (puedes editar esta lista)
+            const vehicles = [
+                // Para incluir tus imágenes, reemplaza la URL genérica de "imageUrl" con el link de tu imagen real.
+                // Por ejemplo: 'imageUrl: "https://tudominio.com/imagenes/all-new-vigus.jpg"'
+                { type: 'Camioneta', brand: 'JAC', model: 'all new vigus', imageUrl: 'https://github.com/ROBINSONGARCIA94/NUEVAVIGUS/blob/main/nueva%20vigus.jpg?raw=true' },
+                { type: 'SUV', brand: 'Kenbo', model: 'kenbo s3l luxury', imageUrl: 'https://github.com/ROBINSONGARCIA94/NUEVAVIGUS/blob/main/KENBO%20S3.jpg?raw=true' },
+                { type: 'Camión', brand: 'JMC', model: 'CAMION JMC 1', imageUrl: 'https://github.com/ROBINSONGARCIA94/NUEVAVIGUS/blob/main/CAMION%20JMC%201.jpg?raw=true' },
+                { type: 'Camión', brand: 'JMC', model: 'CAMION JMC 2', imageUrl: 'https://github.com/ROBINSONGARCIA94/NUEVAVIGUS/blob/main/CAMION%20JMC2.jpg?raw=true' },
+                { type: 'Furgoneta', brand: 'JMC', model: 'FURGONETA TOURING', imageUrl: 'https://github.com/ROBINSONGARCIA94/NUEVAVIGUS/blob/main/FORGONETA%20TOURING.jpg?raw=true' },
+                { type: 'SUV', brand: 'Kenbo', model: 'KENBO T5', imageUrl: 'https://github.com/ROBINSONGARCIA94/NUEVAVIGUS/blob/main/TEMBO%20T5.jpg?raw=true' },
+            ];
+
+            // Populate the vehicle dropdown
+            // Llenar el dropdown de vehículos
+            vehicles.forEach(car => {
+                const option = document.createElement('option');
+                option.value = car.model;
+                option.textContent = `${car.brand} ${car.model} (${car.type})`;
+                vehicleSelect.appendChild(option);
+            });
+
+            // Listen for vehicle selection change to update image
+            // Escuchar el cambio en la selección del vehículo para actualizar la imagen
+            vehicleSelect.addEventListener('change', (e) => {
+                const selectedModel = e.target.value;
+                const selectedCar = vehicles.find(car => car.model === selectedModel);
+                if (selectedCar) {
+                     document.getElementById('vehicle-image-output').src = selectedCar.imageUrl;
+                }
+            });
+
+            // Listen for payment type changes to show/hide financed options
+            // Escuchar cambios en el tipo de pago para mostrar/ocultar opciones de financiamiento
+            paymentTypeRadios.forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    if (e.target.value === 'financed') {
+                        financedOptions.classList.remove('hidden');
+                        document.getElementById('down-payment').required = true;
+                    } else {
+                        financedOptions.classList.add('hidden');
+                        document.getElementById('down-payment').required = false;
+                    }
+                });
+            });
+
+            // Listen for extras checkbox change
+            // Escuchar cambios en el checkbox de extras
+            enableExtrasCheckbox.addEventListener('change', (e) => {
+                if (e.target.checked) {
+                    extrasOptions.classList.remove('hidden');
+                } else {
+                    extrasOptions.classList.add('hidden');
+                    document.getElementById('extras-price').value = '0';
+                    document.getElementById('extras-description').value = '';
+                }
+            });
+
+            // Listen for bonus checkbox change
+            // Escuchar cambios en el checkbox de bonos
+            enableBonusCheckbox.addEventListener('change', (e) => {
+                if (e.target.checked) {
+                    bonusOptions.classList.remove('hidden');
+                } else {
+                    bonusOptions.classList.add('hidden');
+                    document.getElementById('bonus-amount').value = '0';
+                }
+            });
+
+            generateBtn.addEventListener('click', () => {
+                if (!form.checkValidity()) {
+                    form.reportValidity();
+                    return;
+                }
+
+                // Get form values
+                // Obtener los valores del formulario
+                const clientName = document.getElementById('client-name').value;
+                const clientPhone = document.getElementById('client-phone').value;
+                const clientEmail = document.getElementById('client-email').value;
+                const asesorName = document.getElementById('asesor-name').value;
+                const asesorEmail = document.getElementById('asesor-email').value;
+                const asesorPhone = document.getElementById('asesor-phone').value;
+                
+                const selectedCar = vehicles.find(car => car.model === vehicleSelect.value);
+                if (!selectedCar) return;
+                
+                const vehicleType = selectedCar.type;
+                const vehicleBrand = selectedCar.brand;
+                const vehicleModel = selectedCar.model;
+                const vehiclePrice = parseFloat(document.getElementById('vehicle-price').value);
+                const vehicleImageUrl = selectedCar.imageUrl;
+                
+                const paymentType = document.querySelector('input[name="payment-type"]:checked').value;
+                
+                const extrasPrice = enableExtrasCheckbox.checked ? parseFloat(document.getElementById('extras-price').value) : 0;
+                const extrasDescription = document.getElementById('extras-description').value || 'Extras';
+                const bonusAmount = enableBonusCheckbox.checked ? parseFloat(document.getElementById('bonus-amount').value) : 0;
+
+                const insuranceFee = parseFloat(document.getElementById('insurance-fee').value);
+                
+                let totalCost = 0;
+                let monthlyPayment = 0;
+                let downPayment = 0;
+                let loanAmount = 0;
+                let finalVehiclePrice = vehiclePrice + extrasPrice - bonusAmount;
+
+                // Update output with client and vehicle data
+                // Actualizar la salida con los datos del cliente y vehículo
+                document.getElementById('client-name-output').textContent = clientName;
+                document.getElementById('client-phone-output').textContent = clientPhone;
+                document.getElementById('client-email-output').textContent = clientEmail;
+                document.getElementById('asesor-name-output').textContent = asesorName;
+                document.getElementById('asesor-email-output').textContent = asesorEmail;
+                document.getElementById('asesor-phone-output').textContent = asesorPhone;
+                document.getElementById('vehicle-type-output').textContent = vehicleType;
+                document.getElementById('vehicle-brand-output').textContent = vehicleBrand;
+                document.getElementById('vehicle-model-output').textContent = vehicleModel;
+                document.getElementById('subtotal-output').textContent = `$${vehiclePrice.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                
+                document.getElementById('vehicle-image-output').src = vehicleImageUrl;
+                
+                document.getElementById('insurance-output').textContent = `$${insuranceFee.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+                // Reset financial summary rows visibility
+                // Restablecer la visibilidad de las filas del resumen financiero
+                document.getElementById('cash-total-row').classList.add('hidden');
+                document.getElementById('financed-total-row').classList.add('hidden');
+                document.getElementById('loan-amount-row').classList.add('hidden');
+                document.getElementById('monthly-payment-row').classList.add('hidden');
+                document.getElementById('extras-row').classList.add('hidden');
+                document.getElementById('bonus-row').classList.add('hidden');
+
+                // Update extras and bonus row visibility and data
+                // Actualizar la visibilidad y datos de las filas de extras y bonos
+                if (enableExtrasCheckbox.checked && extrasPrice > 0) {
+                    document.getElementById('extras-row').classList.remove('hidden');
+                    document.getElementById('extras-description-output-label').textContent = extrasDescription;
+                    document.getElementById('extras-price-output').textContent = `$${extrasPrice.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                }
+                if (enableBonusCheckbox.checked && bonusAmount > 0) {
+                    document.getElementById('bonus-row').classList.remove('hidden');
+                    document.getElementById('bonus-amount-output').textContent = `-$${bonusAmount.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                }
+
+                if (paymentType === 'cash') {
+                    totalCost = finalVehiclePrice + insuranceFee;
+                    document.getElementById('total-cash-output').textContent = `$${totalCost.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                    document.getElementById('cash-total-row').classList.remove('hidden');
+
+                } else { // Financed
+                    downPayment = parseFloat(document.getElementById('down-payment').value) || 0;
+                    loanAmount = finalVehiclePrice - downPayment;
+                    const annualInterestRate = parseFloat(document.getElementById('interest-rate').value) / 100;
+                    const monthlyInterestRate = annualInterestRate / 12;
+                    const numberOfMonths = parseFloat(document.getElementById('loan-term').value);
+                    
+                    // Amortization formula
+                    // Fórmula de amortización
+                    if (loanAmount > 0 && monthlyInterestRate > 0) {
+                        monthlyPayment = (loanAmount * monthlyInterestRate * Math.pow(1 + monthlyInterestRate, numberOfMonths)) / (Math.pow(1 + monthlyInterestRate, numberOfMonths) - 1);
+                        monthlyPayment += insuranceFee / 12; // Add monthly insurance fee
+                    } else if (loanAmount > 0 && monthlyInterestRate === 0) {
+                        monthlyPayment = (loanAmount / numberOfMonths) + (insuranceFee / 12);
+                    } else {
+                        monthlyPayment = insuranceFee / 12;
+                    }
+
+                    document.getElementById('down-payment-output').textContent = `$${downPayment.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                    document.getElementById('loan-amount-output').textContent = `$${loanAmount.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                    document.getElementById('monthly-payment-output').textContent = `$${monthlyPayment.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                    document.getElementById('monthly-payment-label').textContent = `Cuota Mensual (${numberOfMonths} meses)`;
+
+                    document.getElementById('financed-total-row').classList.remove('hidden');
+                    document.getElementById('loan-amount-row').classList.remove('hidden');
+                    document.getElementById('monthly-payment-row').classList.remove('hidden');
+                }
+
+                // Show the quote section and print button
+                // Mostrar la sección de cotización y el botón de imprimir
+                quoteOutput.classList.remove('hidden');
+                printBtn.classList.remove('hidden');
+
+                // Set current date
+                // Establecer la fecha actual
+                const today = new Date();
+                const formattedDate = `${today.getDate()}/${today.getMonth() + 1}/${today.getFullYear()}`;
+                document.getElementById('quote-date').textContent = formattedDate;
+
+                // Scroll to the quote section
+                // Desplazarse a la sección de cotización
+                quoteOutput.scrollIntoView({ behavior: 'smooth' });
+            });
+
+            printBtn.addEventListener('click', () => {
+                window.print();
+            });
+        });
+    </script>
+</body>
+</html>
